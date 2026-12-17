@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classroom</title>
+</head>
+<body>
+  <h1>Classroom</h1>
+
+  <form id="form">
+    <input id="name" placeholder="ชื่อ" required>
+    <input id="message" placeholder="ข้อความ" required>
+    <button type="submit">ส่ง</button>
+  </form>
+
+  <ul id="list"></ul>
+
+  <script>
+    var API = 'https://script.google.com/macros/s/AKfycbxsJb2xNjGufFx7IyWykSjXm1oDxKmWtd_5MnszfDdlfIBkGSipeTlNgqpBA75tdezX/exec';
+
+    function load() {
+      fetch(API)
+        .then(function (r) { return r.json(); })
+        .then(function (rows) {
+          var list = document.getElementById('list');
+          list.innerHTML = '';
+          rows.forEach(function (row) {
+            var li = document.createElement('li');
+            li.textContent = row.name + ': ' + row.message;
+            list.appendChild(li);
+          });
+        });
+    }
+
+    document.getElementById('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var body = JSON.stringify({
+        name: document.getElementById('name').value,
+        message: document.getElementById('message').value
+      });
+      fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: body
+      }).then(function () {
+        e.target.reset();
+        load();
+      });
+    });
+
+    load();
+  </script>
+</body>
+</html>

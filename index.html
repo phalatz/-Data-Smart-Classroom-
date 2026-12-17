@@ -9,15 +9,20 @@
   <h1>Classroom</h1>
 
   <form id="form">
-    <input id="name" placeholder="ชื่อ" required>
-    <input id="message" placeholder="ข้อความ" required>
-    <button type="submit">ส่ง</button>
+    <input id="ClassName" placeholder="ชื่อห้อง เช่น ป.6 (ไทย)" required>
+    <input id="Level" placeholder="ระดับ เช่น ป.6" required>
+    <input id="Subject" placeholder="วิชา" required>
+    <input id="Term" placeholder="เทอม เช่น ภาคเรียน 1/2569" required>
+    <input id="StudentCount" type="number" placeholder="จำนวนนักเรียน" required>
+    <input id="Color" type="color" value="#8b5cf6">
+    <button type="submit">เพิ่มห้องเรียน</button>
   </form>
 
   <ul id="list"></ul>
 
   <script>
     var API = 'https://script.google.com/macros/s/AKfycbyZzMy8gNxQ41rzeyZzzNgFizZsWdhGZ7N8JcC395_tEDJbDZGfQlT0Oy3Dgqrg864D/exec';
+    var fields = ['ClassName', 'Level', 'Subject', 'Term', 'StudentCount', 'Color'];
 
     function load() {
       fetch(API)
@@ -27,7 +32,10 @@
           list.innerHTML = '';
           rows.forEach(function (row) {
             var li = document.createElement('li');
-            li.textContent = row.name + ': ' + row.message;
+            li.textContent = row.ClassName + ' | ' + row.Subject + ' | ' + row.Term + ' | ' + row.StudentCount + ' คน';
+            li.style.borderLeft = '8px solid ' + row.Color;
+            li.style.paddingLeft = '8px';
+            li.style.margin = '6px 0';
             list.appendChild(li);
           });
         });
@@ -35,14 +43,12 @@
 
     document.getElementById('form').addEventListener('submit', function (e) {
       e.preventDefault();
-      var body = JSON.stringify({
-        name: document.getElementById('name').value,
-        message: document.getElementById('message').value
-      });
+      var data = {};
+      fields.forEach(function (f) { data[f] = document.getElementById(f).value; });
       fetch(API, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: body
+        body: JSON.stringify(data)
       }).then(function () {
         e.target.reset();
         load();
